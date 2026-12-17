@@ -5,7 +5,10 @@ interface BrandMarkProps {
   fullLockup?: boolean;
 }
 
-export const PranaZaktiEmblem: React.FC<{ size?: number }> = ({ size = 36 }) => (
+export const PranaZaktiEmblem: React.FC<{ size?: number; className?: string }> = ({
+  size = 48,
+  className = '',
+}) => (
   <svg
     width={size}
     height={size}
@@ -13,7 +16,7 @@ export const PranaZaktiEmblem: React.FC<{ size?: number }> = ({ size = 36 }) => 
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
     aria-hidden="true"
-    className="shrink-0"
+    className={`shrink-0 ${className}`.trim()}
   >
     <defs>
       <linearGradient id="pzLotusGrad" x1="20" y1="8" x2="100" y2="112" gradientUnits="userSpaceOnUse">
@@ -83,23 +86,23 @@ export const PranaZaktiEmblem: React.FC<{ size?: number }> = ({ size = 36 }) => 
 export const BrandMark: React.FC<BrandMarkProps> = ({ compact = false, fullLockup = false }) => {
   if (fullLockup) {
     return (
-      <div className="inline-flex flex-col items-start gap-2 select-none">
-        <div className="inline-flex items-center gap-3.5">
-          <PranaZaktiEmblem size={48} />
+      <div className="inline-flex flex-col items-start gap-2.5 select-none">
+        <div className="inline-flex items-center gap-4">
+          <PranaZaktiEmblem size={64} className="w-14 h-14 sm:w-16 sm:h-16" />
           <div>
-            <div className="font-display text-2xl font-bold tracking-tight leading-none">
+            <div className="font-display text-3xl sm:text-4xl font-bold tracking-tight leading-none">
               <span className="text-[#F8FAFC]">Prana</span>
               <span className="text-[#F97316]">zakti</span>
-              <sup className="text-[10px] font-semibold text-slate-400 ml-0.5">TM</sup>
+              <sup className="text-xs font-semibold text-slate-400 ml-0.5">TM</sup>
             </div>
-            <div className="font-display text-[11px] font-medium tracking-[0.34em] text-slate-300 mt-1">
+            <div className="font-display text-xs sm:text-sm font-semibold tracking-[0.34em] text-slate-200 mt-1.5">
               TECHNOLOGY
             </div>
           </div>
         </div>
         <div className="flex items-center gap-2.5 w-full">
           <span className="h-px flex-1 bg-[#EA580C]/70" aria-hidden="true" />
-          <span className="text-[10px] tracking-[0.18em] text-slate-300 font-medium whitespace-nowrap">
+          <span className="text-[11px] tracking-[0.18em] text-slate-300 font-medium whitespace-nowrap">
             POWERING A BRIGHTER TOMORROW
           </span>
           <span className="h-px flex-1 bg-[#EA580C]/70" aria-hidden="true" />
@@ -109,9 +112,9 @@ export const BrandMark: React.FC<BrandMarkProps> = ({ compact = false, fullLocku
   }
 
   return (
-    <span className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 select-none">
-      <PranaZaktiEmblem size={34} />
-      <span className="font-display text-base sm:text-lg font-bold tracking-tight whitespace-nowrap shrink-0">
+    <span className="inline-flex items-center gap-3 whitespace-nowrap shrink-0 select-none">
+      <PranaZaktiEmblem size={48} className="w-11 h-11 sm:w-12 sm:h-12" />
+      <span className="font-display text-lg sm:text-xl xl:text-2xl font-bold tracking-tight whitespace-nowrap shrink-0">
         <span className="text-[#F8FAFC]">Prana</span>
         <span className="text-[#F97316]">zakti</span>
         {!compact && <span className="text-[#F8FAFC] font-semibold ml-1.5">Technology</span>}

@@ -75,14 +75,14 @@ export const Navbar: React.FC = () => {
           : 'bg-transparent border-b border-transparent'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4 xl:gap-6">
         {/* Zone 1: Single-line Brand Wordmark */}
-        <Link to="/" className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE] rounded-md">
+        <Link to="/" className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#22D3EE] rounded-md shrink-0">
           <BrandMark />
         </Link>
 
         {/* Zone 2: Clean Single-Line Navigation Links */}
-        <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-5 xl:gap-6 text-sm font-medium">
+        <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-3.5 xl:gap-5 text-sm font-medium">
           <Link
             to="/"
             className={`whitespace-nowrap shrink-0 py-1 transition-colors hover:text-white ${
