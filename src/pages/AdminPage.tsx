@@ -155,10 +155,27 @@ export const AdminPage: React.FC = () => {
     try {
       await signIn();
     } catch (err) {
-      setFeedback({
-        type: 'err',
-        text: err instanceof Error ? err.message : 'Unable to sign in with Google. Please allow popups and try again.',
-      });
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code)
+          : '';
+      const rawMessage =
+        err instanceof Error
+          ? err.message
+          : 'Unable to sign in with Google. Please allow popups and try again.';
+
+      if (code === 'auth/unauthorized-domain' || rawMessage.includes('auth/unauthorized-domain')) {
+        const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+        setFeedback({
+          type: 'err',
+          text: `Google Sign-In blocked (${host} is not in Firebase Authorized Domains). Add "${host}" under Firebase Console → Authentication → Settings → Authorized domains.`,
+        });
+      } else {
+        setFeedback({
+          type: 'err',
+          text: rawMessage,
+        });
+      }
     } finally {
       setSigningIn(false);
     }

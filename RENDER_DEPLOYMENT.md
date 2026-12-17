@@ -37,5 +37,5 @@ After your first deploy on Render, Google Sign-In on `/admin` will fail with `au
 
 1. Open the **Firebase Console** for project **`delta-shell-m1w5c`**.
 2. Navigate to **Authentication → Settings → Authorized domains**.
-3. Click **Add domain** and add your Render hostname (e.g. `your-service.onrender.com`) and any custom domain you attach.
+3. Click **Add domain** and add your Render hostname (e.g. `your-service.onrender.com`) **and every custom domain** you attach (e.g. `www.pranazakti.com` and `pranazakti.com`).
 4. Confirm `firestore.rules` is deployed to Firestore database `ai-studio-bc363898-27e0-49ba-9ef5-6ff6101540f1`.
