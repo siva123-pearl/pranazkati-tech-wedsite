@@ -45,6 +45,22 @@ service cloud.firestore {
       return slug is string && slug.size() >= 2 && slug.size() <= 160 && slug.matches('^[a-z0-9\\-]+$');
     }
 
+    function isValidPhotoUrl(url) {
+      return url is string && (
+        url.size() == 0 || (
+          url.size() <= 100000 && (
+            (url.size() >= 1 && url[0:1] == '/' && (url.size() == 1 || url[1:2] != '/')) ||
+            (url.size() >= 8 && url[0:8] == 'https://') ||
+            (url.size() >= 7 && url[0:7] == 'http://') ||
+            (url.size() >= 22 && url[0:22] == 'data:image/png;base64,') ||
+            (url.size() >= 22 && url[0:22] == 'data:image/jpg;base64,') ||
+            (url.size() >= 23 && url[0:23] == 'data:image/jpeg;base64,') ||
+            (url.size() >= 23 && url[0:23] == 'data:image/webp;base64,')
+          )
+        )
+      );
+    }
+
     function isValidAdminUser(data) {
       return data.keys().hasAll(['uid', 'email', 'role', 'createdAt']) &&
         data.keys().hasOnly(['uid', 'email', 'role', 'createdAt']) &&
@@ -142,7 +158,7 @@ service cloud.firestore {
         data.employmentStatus in ['active', 'on_leave', 'inactive'] &&
         (!('skills' in data) || (data.skills is string && data.skills.size() <= 300)) &&
         (!('bio' in data) || (data.bio is string && data.bio.size() <= 1500)) &&
-        (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+        (!('photoUrl' in data) || isValidPhotoUrl(data.photoUrl)) &&
         data.showOnWebsite is bool &&
         data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 9999 &&
         isValidId(data.updatedBy) &&
@@ -157,7 +173,7 @@ service cloud.firestore {
         data.designation is string && data.designation.size() >= 2 && data.designation.size() <= 120 &&
         data.department is string && data.department.size() >= 2 && data.department.size() <= 120 &&
         (!('bio' in data) || (data.bio is string && data.bio.size() <= 1500)) &&
-        (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+        (!('photoUrl' in data) || isValidPhotoUrl(data.photoUrl)) &&
         data.published is bool &&
         data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 9999 &&
         isValidId(data.updatedBy) &&

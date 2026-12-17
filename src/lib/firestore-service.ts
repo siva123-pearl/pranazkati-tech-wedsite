@@ -14,6 +14,7 @@ import {
   type Timestamp,
 } from 'firebase/firestore';
 import { auth, db, handleFirestoreError, OperationType } from './firebase';
+import { isValidImageSrc, MAX_STORED_PHOTO_LENGTH } from './image-upload';
 
 export const PORTFOLIO_CATEGORIES = [
   'Web Development',
@@ -559,7 +560,16 @@ export async function saveEmployeeRecord(
   const cleanJoiningDate = (employee.joiningDate || '').trim().slice(0, 30);
   const cleanSkills = (employee.skills || '').trim().slice(0, 300);
   const cleanBio = (employee.bio || '').trim().slice(0, 1500);
-  const cleanPhotoUrl = (employee.photoUrl || '').trim().slice(0, 500);
+  const rawPhotoUrl = (employee.photoUrl || '').trim();
+  if (rawPhotoUrl) {
+    if (rawPhotoUrl.length > MAX_STORED_PHOTO_LENGTH) {
+      throw new Error('Employee photo exceeds the maximum stored size. Please upload a smaller image.');
+    }
+    if (!isValidImageSrc(rawPhotoUrl)) {
+      throw new Error('Employee photo must be a valid image URL or uploaded JPG, PNG, or WebP photo.');
+    }
+  }
+  const cleanPhotoUrl = rawPhotoUrl;
   const showOnWebsite = Boolean(employee.showOnWebsite);
 
   try {

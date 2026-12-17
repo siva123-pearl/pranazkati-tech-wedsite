@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Layers } from 'lucide-react';
+import { isValidImageSrc } from '../lib/image-upload';
 
 interface MediaFrameProps {
   src?: string;
@@ -20,7 +21,7 @@ export const MediaFrame: React.FC<MediaFrameProps> = ({
     setHasError(false);
   }, [src]);
 
-  if (!src || hasError) {
+  if (!src || !isValidImageSrc(src) || hasError) {
     return (
       <div
         role="img"

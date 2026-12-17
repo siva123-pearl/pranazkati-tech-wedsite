@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   Calendar,
@@ -18,11 +18,14 @@ import {
   Settings,
   ShieldCheck,
   Trash2,
+  Upload,
   Users,
+  X,
 } from 'lucide-react';
 import { MediaFrame } from '../components/MediaFrame';
 import { SeoHead } from '../components/SeoHead';
 import { useAuth } from '../context/AuthContext';
+import { optimizePortraitImage } from '../lib/image-upload';
 import { useSite } from '../context/SiteContext';
 import {
   deleteArticle,
@@ -117,6 +120,9 @@ export const AdminPage: React.FC = () => {
   const [empSkills, setEmpSkills] = useState('');
   const [empBio, setEmpBio] = useState('');
   const [empPhotoUrl, setEmpPhotoUrl] = useState('');
+  const [empPhotoUploading, setEmpPhotoUploading] = useState(false);
+  const [empPhotoNote, setEmpPhotoNote] = useState<string | null>(null);
+  const empPhotoInputRef = useRef<HTMLInputElement | null>(null);
   const [empShowOnWebsite, setEmpShowOnWebsite] = useState(true);
   const [empSortOrder, setEmpSortOrder] = useState<number>(1);
   const [empSearch, setEmpSearch] = useState('');
@@ -318,8 +324,33 @@ export const AdminPage: React.FC = () => {
     setEmpSkills('');
     setEmpBio('');
     setEmpPhotoUrl('');
+    setEmpPhotoNote(null);
+    if (empPhotoInputRef.current) {
+      empPhotoInputRef.current.value = '';
+    }
     setEmpShowOnWebsite(true);
     setEmpSortOrder(employees.length + 1);
+  };
+
+  const handleEmployeePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setEmpPhotoUploading(true);
+    setEmpPhotoNote(null);
+    setFeedback(null);
+    try {
+      const { dataUrl, sizeKb } = await optimizePortraitImage(file);
+      setEmpPhotoUrl(dataUrl);
+      setEmpPhotoNote(`Uploaded photo ready (${sizeKb} KB)`);
+    } catch (err) {
+      setFeedback({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Unable to process the selected photo.',
+      });
+    } finally {
+      setEmpPhotoUploading(false);
+      e.target.value = '';
+    }
   };
 
   const handleSaveEmployee = async (e: React.FormEvent) => {
@@ -1193,7 +1224,7 @@ export const AdminPage: React.FC = () => {
                     </div>
 
                     <div className="space-y-2">
-                      <label className="block text-xs text-slate-400">Portrait Photo URL</label>
+                      <label className="block text-xs text-slate-400">Employee Portrait Photo</label>
                       <div className="flex items-start gap-3">
                         <div className="w-16 aspect-[3/4] rounded-lg overflow-hidden border border-white/15 bg-[#080D1B] shrink-0">
                           <MediaFrame
@@ -1205,19 +1236,68 @@ export const AdminPage: React.FC = () => {
                         </div>
                         <div className="flex-1 space-y-2">
                           <input
-                            type="text"
-                            maxLength={500}
-                            value={empPhotoUrl}
-                            onChange={(e) => setEmpPhotoUrl(e.target.value)}
-                            placeholder="/src/assets/team/... or https://..."
-                            className="w-full px-3.5 py-2 text-xs bg-[#080D1B] border border-white/15 rounded-lg text-white"
+                            ref={empPhotoInputRef}
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={(e) => void handleEmployeePhotoUpload(e)}
+                            className="hidden"
                           />
+                          <div className="flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              disabled={empPhotoUploading}
+                              onClick={() => empPhotoInputRef.current?.click()}
+                              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-white bg-[#121D38] hover:bg-[#1B2B52] border border-[#22D3EE]/35 rounded-lg transition-colors disabled:opacity-60"
+                            >
+                              {empPhotoUploading ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#22D3EE]" />
+                              ) : (
+                                <Upload className="w-3.5 h-3.5 text-[#22D3EE]" />
+                              )}
+                              {empPhotoUploading ? 'Optimizing...' : 'Upload Photo'}
+                            </button>
+                            {empPhotoUrl && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEmpPhotoUrl('');
+                                  setEmpPhotoNote(null);
+                                }}
+                                className="inline-flex items-center gap-1 px-2.5 py-2 text-xs text-slate-300 hover:text-rose-300 border border-white/15 rounded-lg transition-colors"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                                Remove
+                              </button>
+                            )}
+                          </div>
+
+                          {empPhotoUrl.startsWith('data:image/') ? (
+                            <div className="px-3 py-2 text-xs bg-[#080D1B] border border-[#22D3EE]/30 rounded-lg text-slate-200">
+                              {empPhotoNote || 'Uploaded portrait photo attached (click Save/Update to publish).'}
+                            </div>
+                          ) : (
+                            <input
+                              type="text"
+                              maxLength={500}
+                              value={empPhotoUrl}
+                              onChange={(e) => {
+                                setEmpPhotoUrl(e.target.value);
+                                setEmpPhotoNote(null);
+                              }}
+                              placeholder="Or paste photo URL (/src/assets/team/... or https://...)"
+                              className="w-full px-3.5 py-2 text-xs bg-[#080D1B] border border-white/15 rounded-lg text-white"
+                            />
+                          )}
+
                           <div className="flex flex-wrap gap-1.5">
                             {TEAM_PORTRAIT_PRESETS.map((preset) => (
                               <button
                                 key={preset.url}
                                 type="button"
-                                onClick={() => setEmpPhotoUrl(preset.url)}
+                                onClick={() => {
+                                  setEmpPhotoUrl(preset.url);
+                                  setEmpPhotoNote(null);
+                                }}
                                 className="px-2 py-1 text-[11px] text-slate-300 hover:text-white bg-[#121D38] border border-white/10 rounded-md"
                               >
                                 {preset.label}
@@ -1432,6 +1512,7 @@ export const AdminPage: React.FC = () => {
                                   setEmpSkills(emp.skills || '');
                                   setEmpBio(emp.bio || '');
                                   setEmpPhotoUrl(emp.photoUrl || '');
+                                  setEmpPhotoNote(null);
                                   setEmpShowOnWebsite(emp.showOnWebsite);
                                   setEmpSortOrder(emp.sortOrder ?? 1);
                                 }}
