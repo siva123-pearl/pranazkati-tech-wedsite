@@ -1,4 +1,5 @@
 import express from 'express';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
@@ -9,7 +10,10 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-const PORT = 3000;
+const parsedPort = Number.parseInt(process.env.PORT ?? '', 10);
+const PORT = Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 3000;
+const isProduction =
+  process.env.NODE_ENV === 'production' || process.argv.includes('--production');
 
 app.set('trust proxy', true);
 app.use(express.json({ limit: '100kb' }));
@@ -21,6 +25,16 @@ const rateLimitStore = new Map<string, number[]>();
 
 function isRateLimited(ip: string): boolean {
   const now = Date.now();
+  if (rateLimitStore.size > 1000) {
+    for (const [key, timestamps] of rateLimitStore.entries()) {
+      const recentForKey = timestamps.filter((ts) => now - ts < RATE_LIMIT_WINDOW_MS);
+      if (recentForKey.length === 0) {
+        rateLimitStore.delete(key);
+      } else {
+        rateLimitStore.set(key, recentForKey);
+      }
+    }
+  }
   const timestamps = rateLimitStore.get(ip) ?? [];
   const recent = timestamps.filter((ts) => now - ts < RATE_LIMIT_WINDOW_MS);
   if (recent.length >= RATE_LIMIT_MAX) {
@@ -193,18 +207,22 @@ app.post('/api/enquiries/validate', async (req, res) => {
   };
 
   // Optional outbound notification webhook if configured in environment
-  const webhookUrl = process.env.ENQUIRY_WEBHOOK_URL;
-  if (webhookUrl && (webhookUrl.startsWith('https://') || webhookUrl.startsWith('http://'))) {
+  const rawWebhookUrl = process.env.ENQUIRY_WEBHOOK_URL?.trim();
+  if (rawWebhookUrl) {
     try {
-      await fetch(webhookUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          event: 'pranazakti.enquiry.validated',
-          submittedAt: new Date().toISOString(),
-          enquiry: sanitized,
-        }),
-      });
+      const parsedWebhook = new URL(rawWebhookUrl);
+      if (parsedWebhook.protocol === 'https:' || parsedWebhook.protocol === 'http:') {
+        await fetch(parsedWebhook.toString(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(5000),
+          body: JSON.stringify({
+            event: 'pranazakti.enquiry.validated',
+            submittedAt: new Date().toISOString(),
+            enquiry: sanitized,
+          }),
+        });
+      }
     } catch (err) {
       console.error('Optional enquiry webhook notification failed:', err);
     }
@@ -213,8 +231,12 @@ app.post('/api/enquiries/validate', async (req, res) => {
   res.json({ ok: true, sanitized });
 });
 
+app.all('/api/*', (_req, res) => {
+  res.status(404).json({ ok: false, error: 'API route not found.' });
+});
+
 async function startServer() {
-  if (process.env.NODE_ENV !== 'production') {
+  if (!isProduction) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
@@ -223,14 +245,22 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
+    const indexHtmlPath = path.join(distDir, 'index.html');
+    if (!fs.existsSync(indexHtmlPath)) {
+      throw new Error(
+        `Production build not found at ${indexHtmlPath}. Run "npm run build" before starting in production.`,
+      );
+    }
     app.use(express.static(distDir));
     app.get('*', (_req, res) => {
-      res.sendFile(path.join(distDir, 'index.html'));
+      res.sendFile(indexHtmlPath);
     });
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Pranazakti Technology server listening on http://0.0.0.0:${PORT}`);
+    console.log(
+      `Pranazakti Technology server (${isProduction ? 'production' : 'development'}) listening on http://0.0.0.0:${PORT}`,
+    );
   });
 }
 
