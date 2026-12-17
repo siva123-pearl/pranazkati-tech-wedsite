@@ -49,6 +49,8 @@ const TECH_CARDS = [
     title: 'Software Development',
     route: '/services/software-development',
     icon: Code2,
+    image: GENERATED_ASSETS.divisionTechnology,
+    imageAlt: 'Custom software engineering monitors at PranaZakti Technology',
     description:
       'Custom enterprise platforms, MERN stack applications, and secure internal operational portals tailored to your workflows.',
   },
@@ -56,6 +58,8 @@ const TECH_CARDS = [
     title: 'Mobile App Development',
     route: '/services/mobile-app-development',
     icon: Smartphone,
+    image: GENERATED_ASSETS.serviceMobileApps,
+    imageAlt: 'Android and iOS mobile app interfaces with cloud sync telemetry',
     description:
       'Fast, intuitive Android and iOS applications, business tools, and educational apps with real-time cloud synchronization.',
   },
@@ -63,6 +67,8 @@ const TECH_CARDS = [
     title: 'Website Development',
     route: '/services/website-development',
     icon: Globe,
+    image: GENERATED_ASSETS.aboutWorkspace,
+    imageAlt: 'Modern web design and MERN stack architecture studio',
     description:
       'High-converting corporate websites, MERN platforms, e-commerce portals, and WordPress systems with technical SEO.',
   },
@@ -70,6 +76,8 @@ const TECH_CARDS = [
     title: 'AI & Automation',
     route: '/services/ai-automation',
     icon: Bot,
+    image: GENERATED_ASSETS.serviceAiAutomation,
+    imageAlt: 'AI workflow orchestration core and automated data nodes',
     description:
       'Practical AI assistants, automated intake processing, and intelligent business workflow orchestration.',
   },
@@ -77,6 +85,8 @@ const TECH_CARDS = [
     title: 'Healthcare Software',
     route: '/services/healthcare-solutions',
     icon: HeartPulse,
+    image: GENERATED_ASSETS.showcaseHealthcareErp,
+    imageAlt: 'Hospital Management System appointment and clinical portal',
     description:
       'Hospital Management Systems, appointment scheduling, patient registration, doctor rosters, and clinical billing.',
   },
@@ -84,6 +94,8 @@ const TECH_CARDS = [
     title: 'ERP & Business Management',
     route: '/services/erp-business-management',
     icon: Database,
+    image: GENERATED_ASSETS.serviceErpWarehouse,
+    imageAlt: 'Enterprise ERP multi-branch inventory and billing operations workstation',
     description:
       'Modular inventory management, billing ledgers, procurement approvals, and multi-branch business control.',
   },
@@ -362,22 +374,32 @@ export const HomePage: React.FC = () => {
               return (
                 <div
                   key={card.route}
-                  className="bg-[#0E162B] border border-white/10 rounded-xl p-7 flex flex-col justify-between gap-6 hover:border-[#2563EB]/60 transition-colors"
+                  className="group bg-[#0E162B] border border-white/10 rounded-xl overflow-hidden flex flex-col justify-between hover:border-[#2563EB]/60 transition-colors"
                 >
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div className="w-11 h-11 rounded-lg bg-[#121D38] border border-white/10 flex items-center justify-center text-[#22D3EE]">
-                        <Icon className="w-5 h-5" />
-                      </div>
-                      <span className="font-mono-tabular text-xs text-slate-500">
-                        0{index + 1}
-                      </span>
+                  <div>
+                    <div className="aspect-[16/9] w-full overflow-hidden border-b border-white/10 bg-[#121D38]">
+                      <MediaFrame
+                        src={card.image}
+                        alt={card.imageAlt}
+                        fallbackTitle={card.title}
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
                     </div>
-                    <h3 className="font-display text-xl font-semibold text-white">{card.title}</h3>
-                    <p className="text-sm text-slate-300 leading-relaxed">{card.description}</p>
+                    <div className="p-7 pb-0 space-y-4">
+                      <div className="flex items-center justify-between">
+                        <div className="w-11 h-11 rounded-lg bg-[#121D38] border border-white/10 flex items-center justify-center text-[#22D3EE]">
+                          <Icon className="w-5 h-5" />
+                        </div>
+                        <span className="font-mono-tabular text-xs text-slate-500">
+                          0{index + 1}
+                        </span>
+                      </div>
+                      <h3 className="font-display text-xl font-semibold text-white">{card.title}</h3>
+                      <p className="text-sm text-slate-300 leading-relaxed">{card.description}</p>
+                    </div>
                   </div>
 
-                  <div className="pt-4 border-t border-white/10">
+                  <div className="p-7 pt-4 mt-6 border-t border-white/10">
                     <Link
                       to={card.route}
                       className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-[#22D3EE] transition-colors"
@@ -521,8 +543,8 @@ export const HomePage: React.FC = () => {
                 className="group relative rounded-2xl overflow-hidden border border-white/10 min-h-[280px] sm:col-span-2"
               >
                 <MediaFrame
-                  src={GENERATED_ASSETS.divisionCreativeStudio}
-                  alt="AI Creative Studio virtual production film stage"
+                  src={GENERATED_ASSETS.serviceDroneCinema}
+                  alt="4K cinema rig and aerial cinematography drone on virtual production stage"
                   fallbackTitle="AI Video & Commercial Production"
                   className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                 />
@@ -705,9 +727,19 @@ export const HomePage: React.FC = () => {
 
             <div className="lg:col-span-7 rounded-2xl overflow-hidden border border-white/10 bg-[#080D1B] min-h-[300px]">
               <MediaFrame
-                src={GENERATED_ASSETS.showcaseHealthcareErp}
-                alt="Healthcare scheduling and enterprise ERP workstation preview"
-                fallbackTitle="Healthcare & ERP Workstation Preview"
+                src={
+                  opsTab === 'healthcare'
+                    ? GENERATED_ASSETS.showcaseHealthcareErp
+                    : GENERATED_ASSETS.serviceErpWarehouse
+                }
+                alt={
+                  opsTab === 'healthcare'
+                    ? 'Healthcare Hospital Management System scheduling and clinical portal'
+                    : 'Enterprise ERP inventory, billing, and multi-branch operations workstation'
+                }
+                fallbackTitle={
+                  opsTab === 'healthcare' ? 'Healthcare Software Suite' : 'ERP & Business Management'
+                }
                 className="w-full h-full object-cover"
               />
             </div>

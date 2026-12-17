@@ -51,7 +51,7 @@ import {
   type PortfolioProjectRecord,
   type SiteSettingsRecord,
 } from '../lib/firestore-service';
-import { SERVICE_DEFINITIONS, TEAM_MEMBERS } from '../data/siteContent';
+import { GENERATED_ASSETS, SERVICE_DEFINITIONS, TEAM_MEMBERS } from '../data/siteContent';
 
 type AdminTab = 'enquiries' | 'portfolio' | 'employees' | 'services' | 'articles' | 'settings';
 
@@ -59,6 +59,21 @@ const TEAM_PORTRAIT_PRESETS = [
   { label: 'Raja Raja Cholan', url: '/src/assets/team/raja_raja_cholan.png' },
   { label: 'Prabu', url: '/src/assets/team/prabu.png' },
   { label: 'Sivaraman', url: '/src/assets/team/sivaraman.png' },
+] as const;
+
+const PORTFOLIO_THUMBNAIL_PRESETS = [
+  { label: 'Software Studio', url: GENERATED_ASSETS.divisionTechnology },
+  { label: 'Mobile Apps', url: GENERATED_ASSETS.serviceMobileApps },
+  { label: 'Web Flagship', url: GENERATED_ASSETS.aboutWorkspace },
+  { label: 'AI Automation', url: GENERATED_ASSETS.serviceAiAutomation },
+  { label: 'Healthcare HMS', url: GENERATED_ASSETS.showcaseHealthcareErp },
+  { label: 'ERP Workstation', url: GENERATED_ASSETS.serviceErpWarehouse },
+  { label: 'AI Creative Stage', url: GENERATED_ASSETS.divisionCreativeStudio },
+  { label: '4K & Drone Cinema', url: GENERATED_ASSETS.serviceDroneCinema },
+  { label: '3D Animation', url: GENERATED_ASSETS.showcaseCreative3dFilm },
+  { label: 'Digital Growth', url: GENERATED_ASSETS.divisionDigitalGrowth },
+  { label: 'Social & Branding', url: GENERATED_ASSETS.serviceSocialBranding },
+  { label: 'SEO & Search', url: GENERATED_ASSETS.serviceSeoSearch },
 ] as const;
 
 export const AdminPage: React.FC = () => {
@@ -132,22 +147,57 @@ export const AdminPage: React.FC = () => {
     setSettingsForm(siteSettings);
   }, [siteSettings]);
 
+  const [signingIn, setSigningIn] = useState(false);
+
+  const handleSignIn = async () => {
+    setSigningIn(true);
+    setFeedback(null);
+    try {
+      await signIn();
+    } catch (err) {
+      setFeedback({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Unable to sign in with Google. Please allow popups and try again.',
+      });
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
   const loadAdminData = useCallback(async () => {
     if (!isAdmin) return;
     setLoadingData(true);
     try {
-      const [enqRows, prjRows, empRows, srvRows, artRows] = await Promise.all([
+      const results = await Promise.allSettled([
         fetchAllEnquiries(),
         fetchAllPortfolioAdmin(),
         fetchAllEmployeesAdmin(),
         fetchAllCmsServicesAdmin(),
         fetchAllArticlesAdmin(),
       ]);
-      setEnquiries(enqRows);
-      setProjects(prjRows);
-      setEmployees(empRows);
-      setCmsServices(srvRows);
-      setArticles(artRows);
+
+      const errors: string[] = [];
+      if (results[0].status === 'fulfilled') setEnquiries(results[0].value);
+      else errors.push('enquiries');
+
+      if (results[1].status === 'fulfilled') setProjects(results[1].value);
+      else errors.push('portfolio');
+
+      if (results[2].status === 'fulfilled') setEmployees(results[2].value);
+      else errors.push('employees');
+
+      if (results[3].status === 'fulfilled') setCmsServices(results[3].value);
+      else errors.push('services');
+
+      if (results[4].status === 'fulfilled') setArticles(results[4].value);
+      else errors.push('articles');
+
+      if (errors.length > 0) {
+        setFeedback({
+          type: 'err',
+          text: `Some collections could not be loaded (${errors.join(', ')}). Check Firestore rules or refresh.`,
+        });
+      }
     } catch (err) {
       setFeedback({
         type: 'err',
@@ -470,7 +520,18 @@ export const AdminPage: React.FC = () => {
               <h1 className="font-display text-3xl font-semibold text-white">Pranazakti Admin Console</h1>
             </div>
             {user && (
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center gap-3">
+                {isAdmin && (
+                  <button
+                    type="button"
+                    disabled={loadingData}
+                    onClick={() => void loadAdminData()}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#22D3EE] bg-[#121D38] border border-[#22D3EE]/30 hover:bg-[#1B2B52] rounded-lg transition-colors disabled:opacity-60"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${loadingData ? 'animate-spin' : ''}`} />
+                    Refresh Data
+                  </button>
+                )}
                 <span className="text-xs text-slate-300">{user.email}</span>
                 <button
                   type="button"
@@ -495,16 +556,22 @@ export const AdminPage: React.FC = () => {
                 <h2 className="font-display text-xl font-semibold text-white">Administrator Sign-In</h2>
                 <p className="text-sm text-slate-400">
                   Sign in with your verified administrator Google account to manage customer enquiries, portfolio
-                  items, service SEO metadata, and company details.
+                  items, employees, service SEO metadata, and company details.
                 </p>
               </div>
+              {feedback && feedback.type === 'err' && (
+                <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200 text-left">
+                  {feedback.text}
+                </div>
+              )}
               <button
                 type="button"
-                onClick={() => void signIn()}
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg transition-colors"
+                disabled={signingIn}
+                onClick={() => void handleSignIn()}
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg transition-colors disabled:opacity-60"
               >
-                <LogIn className="w-4 h-4" />
-                Sign In with Google
+                {signingIn ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogIn className="w-4 h-4" />}
+                {signingIn ? 'Signing In...' : 'Sign In with Google'}
               </button>
             </div>
           ) : !isAdmin ? (
@@ -515,9 +582,72 @@ export const AdminPage: React.FC = () => {
                 The signed-in account ({user.email}) is not listed as a verified administrator for Pranazakti
                 Technology.
               </p>
+              <button
+                type="button"
+                onClick={() => void signOutUser()}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-[#121D38] border border-white/15 hover:border-white/30 rounded-lg transition-colors"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                Switch Google Account
+              </button>
             </div>
           ) : (
             <div className="space-y-6">
+              {/* Overview KPI Cards */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <button
+                  type="button"
+                  onClick={() => setTab('enquiries')}
+                  className="text-left bg-[#0E162B] border border-white/10 hover:border-[#2563EB]/60 rounded-xl p-4 space-y-1 transition-colors"
+                >
+                  <p className="text-xs text-slate-400">Customer Enquiries</p>
+                  <p className="font-display text-2xl font-semibold text-white font-mono-tabular">
+                    {enquiries.length}
+                  </p>
+                  <p className="text-[11px] text-[#22D3EE]">
+                    {enquiries.filter((e) => e.status === 'new').length} new awaiting review
+                  </p>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTab('portfolio')}
+                  className="text-left bg-[#0E162B] border border-white/10 hover:border-[#2563EB]/60 rounded-xl p-4 space-y-1 transition-colors"
+                >
+                  <p className="text-xs text-slate-400">Portfolio Projects</p>
+                  <p className="font-display text-2xl font-semibold text-white font-mono-tabular">
+                    {projects.length}
+                  </p>
+                  <p className="text-[11px] text-emerald-400">
+                    {projects.filter((p) => p.published).length} published live
+                  </p>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTab('employees')}
+                  className="text-left bg-[#0E162B] border border-white/10 hover:border-[#2563EB]/60 rounded-xl p-4 space-y-1 transition-colors"
+                >
+                  <p className="text-xs text-slate-400">Employee Directory</p>
+                  <p className="font-display text-2xl font-semibold text-white font-mono-tabular">
+                    {employees.length}
+                  </p>
+                  <p className="text-[11px] text-slate-300">
+                    {employees.filter((emp) => emp.showOnWebsite).length} shown on website
+                  </p>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTab('articles')}
+                  className="text-left bg-[#0E162B] border border-white/10 hover:border-[#2563EB]/60 rounded-xl p-4 space-y-1 transition-colors"
+                >
+                  <p className="text-xs text-slate-400">Insights &amp; Articles</p>
+                  <p className="font-display text-2xl font-semibold text-white font-mono-tabular">
+                    {articles.length}
+                  </p>
+                  <p className="text-[11px] text-slate-300">
+                    {articles.filter((a) => a.published).length} published articles
+                  </p>
+                </button>
+              </div>
               {feedback && (
                 <div
                   className={`flex items-center justify-between p-4 rounded-xl border text-sm ${
@@ -656,13 +786,16 @@ export const AdminPage: React.FC = () => {
                     <input
                       type="text"
                       required
+                      minLength={2}
+                      maxLength={160}
                       value={prjTitle}
                       onChange={(e) => setPrjTitle(e.target.value)}
-                      placeholder="Project Title"
+                      placeholder="Project Title (2-160 chars)"
                       className="w-full px-3.5 py-2.5 text-sm bg-[#080D1B] border border-white/15 rounded-lg text-white"
                     />
                     <input
                       type="text"
+                      maxLength={160}
                       value={prjSlug}
                       onChange={(e) => setPrjSlug(e.target.value)}
                       placeholder="url-slug (auto-generated if blank)"
@@ -687,15 +820,46 @@ export const AdminPage: React.FC = () => {
                       <option value="image">Image Showcase</option>
                       <option value="video">Video Showcase</option>
                     </select>
+                    <div className="space-y-2">
+                      <label className="block text-xs text-slate-400">Thumbnail Image</label>
+                      <div className="flex items-start gap-3">
+                        <div className="w-24 aspect-[16/10] rounded-lg overflow-hidden border border-white/15 bg-[#080D1B] shrink-0">
+                          <MediaFrame
+                            src={prjThumbUrl}
+                            alt={prjTitle || 'Thumbnail preview'}
+                            fallbackTitle="Preview"
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <input
+                          type="text"
+                          maxLength={500}
+                          value={prjThumbUrl}
+                          onChange={(e) => setPrjThumbUrl(e.target.value)}
+                          placeholder="Thumbnail URL (e.g. /src/assets/images/...)"
+                          className="flex-1 px-3.5 py-2.5 text-xs bg-[#080D1B] border border-white/15 rounded-lg text-white"
+                        />
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {PORTFOLIO_THUMBNAIL_PRESETS.map((preset) => (
+                          <button
+                            key={preset.url}
+                            type="button"
+                            onClick={() => setPrjThumbUrl(preset.url)}
+                            className={`px-2 py-1 text-[11px] rounded-md border transition-colors ${
+                              prjThumbUrl === preset.url
+                                ? 'bg-[#2563EB]/25 text-white border-[#2563EB]'
+                                : 'text-slate-300 hover:text-white bg-[#121D38] border-white/10'
+                            }`}
+                          >
+                            {preset.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                     <input
                       type="text"
-                      value={prjThumbUrl}
-                      onChange={(e) => setPrjThumbUrl(e.target.value)}
-                      placeholder="Thumbnail URL (e.g. /src/assets/images/...)"
-                      className="w-full px-3.5 py-2.5 text-sm bg-[#080D1B] border border-white/15 rounded-lg text-white"
-                    />
-                    <input
-                      type="text"
+                      maxLength={500}
                       value={prjMediaUrl}
                       onChange={(e) => setPrjMediaUrl(e.target.value)}
                       placeholder="Video MP4 or Full Image URL (optional)"
@@ -703,6 +867,7 @@ export const AdminPage: React.FC = () => {
                     />
                     <input
                       type="url"
+                      maxLength={500}
                       value={prjProjectUrl}
                       onChange={(e) => setPrjProjectUrl(e.target.value)}
                       placeholder="Live Project / Channel URL (optional)"
@@ -717,6 +882,8 @@ export const AdminPage: React.FC = () => {
                     />
                     <textarea
                       required
+                      minLength={10}
+                      maxLength={400}
                       rows={2}
                       value={prjSummary}
                       onChange={(e) => setPrjSummary(e.target.value)}
@@ -725,10 +892,12 @@ export const AdminPage: React.FC = () => {
                     />
                     <textarea
                       required
+                      minLength={10}
+                      maxLength={4000}
                       rows={4}
                       value={prjDetails}
                       onChange={(e) => setPrjDetails(e.target.value)}
-                      placeholder="Full project overview and architecture notes"
+                      placeholder="Full project overview and architecture notes (min 10 chars)"
                       className="w-full px-3.5 py-2.5 text-sm bg-[#080D1B] border border-white/15 rounded-lg text-white"
                     />
                     <label className="flex items-center gap-2 text-sm text-slate-300">
@@ -812,8 +981,16 @@ export const AdminPage: React.FC = () => {
                               type="button"
                               aria-label={`Delete ${prj.title}`}
                               onClick={async () => {
-                                await deletePortfolioProject(prj.id);
-                                await loadAdminData();
+                                try {
+                                  await deletePortfolioProject(prj.id);
+                                  await loadAdminData();
+                                  setFeedback({ type: 'ok', text: `Deleted project "${prj.title}".` });
+                                } catch (err) {
+                                  setFeedback({
+                                    type: 'err',
+                                    text: err instanceof Error ? err.message : 'Failed to delete project.',
+                                  });
+                                }
                               }}
                               className="p-1.5 text-slate-400 hover:text-rose-400 border border-white/10 rounded-lg"
                             >
@@ -1290,6 +1467,8 @@ export const AdminPage: React.FC = () => {
                     <input
                       type="text"
                       required
+                      minLength={2}
+                      maxLength={140}
                       value={srvTitle}
                       onChange={(e) => setSrvTitle(e.target.value)}
                       className="w-full px-3.5 py-2.5 text-sm bg-[#080D1B] border border-white/15 rounded-lg text-white"
@@ -1300,6 +1479,8 @@ export const AdminPage: React.FC = () => {
                     <input
                       type="text"
                       required
+                      minLength={5}
+                      maxLength={240}
                       value={srvTagline}
                       onChange={(e) => setSrvTagline(e.target.value)}
                       className="w-full px-3.5 py-2.5 text-sm bg-[#080D1B] border border-white/15 rounded-lg text-white"
@@ -1310,6 +1491,8 @@ export const AdminPage: React.FC = () => {
                     <input
                       type="text"
                       required
+                      minLength={5}
+                      maxLength={160}
                       value={srvSeoTitle}
                       onChange={(e) => setSrvSeoTitle(e.target.value)}
                       className="w-full px-3.5 py-2.5 text-sm bg-[#080D1B] border border-white/15 rounded-lg text-white"
@@ -1320,6 +1503,8 @@ export const AdminPage: React.FC = () => {
                     <textarea
                       rows={3}
                       required
+                      minLength={10}
+                      maxLength={320}
                       value={srvSeoDesc}
                       onChange={(e) => setSrvSeoDesc(e.target.value)}
                       className="w-full px-3.5 py-2.5 text-sm bg-[#080D1B] border border-white/15 rounded-lg text-white"
@@ -1347,21 +1532,26 @@ export const AdminPage: React.FC = () => {
                     <input
                       type="text"
                       required
+                      minLength={4}
+                      maxLength={180}
                       value={artTitle}
                       onChange={(e) => setArtTitle(e.target.value)}
-                      placeholder="Article Headline"
+                      placeholder="Article Headline (4-180 chars)"
                       className="w-full px-3.5 py-2.5 text-sm bg-[#080D1B] border border-white/15 rounded-lg text-white"
                     />
                     <input
                       type="text"
+                      maxLength={160}
                       value={artSlug}
                       onChange={(e) => setArtSlug(e.target.value)}
-                      placeholder="article-slug"
+                      placeholder="article-slug (auto-generated if blank)"
                       className="w-full px-3.5 py-2.5 text-sm bg-[#080D1B] border border-white/15 rounded-lg text-white"
                     />
                     <input
                       type="text"
                       required
+                      minLength={2}
+                      maxLength={60}
                       value={artCategory}
                       onChange={(e) => setArtCategory(e.target.value)}
                       placeholder="Category (e.g. AI, Healthcare, Engineering)"
@@ -1369,6 +1559,8 @@ export const AdminPage: React.FC = () => {
                     />
                     <textarea
                       required
+                      minLength={10}
+                      maxLength={400}
                       rows={2}
                       value={artExcerpt}
                       onChange={(e) => setArtExcerpt(e.target.value)}
@@ -1377,10 +1569,12 @@ export const AdminPage: React.FC = () => {
                     />
                     <textarea
                       required
+                      minLength={20}
+                      maxLength={15000}
                       rows={5}
                       value={artContent}
                       onChange={(e) => setArtContent(e.target.value)}
-                      placeholder="Full article body"
+                      placeholder="Full article body (min 20 chars)"
                       className="w-full px-3.5 py-2.5 text-sm bg-[#080D1B] border border-white/15 rounded-lg text-white"
                     />
                     <label className="flex items-center gap-2 text-sm text-slate-300">
@@ -1391,57 +1585,88 @@ export const AdminPage: React.FC = () => {
                       />
                       Publish immediately
                     </label>
-                    <button
-                      type="submit"
-                      className="px-5 py-2.5 text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg"
-                    >
-                      Save Article
-                    </button>
+                    <div className="flex gap-3">
+                      <button
+                        type="submit"
+                        className="px-5 py-2.5 text-xs font-semibold text-white bg-[#2563EB] hover:bg-[#1D4ED8] rounded-lg"
+                      >
+                        {editingArticleId ? 'Update Article' : 'Save Article'}
+                      </button>
+                      {editingArticleId && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditingArticleId(undefined);
+                            setArtTitle('');
+                            setArtSlug('');
+                            setArtExcerpt('');
+                            setArtContent('');
+                          }}
+                          className="px-4 py-2.5 text-xs text-slate-300 border border-white/15 rounded-lg"
+                        >
+                          Cancel
+                        </button>
+                      )}
+                    </div>
                   </form>
 
                   <div className="lg:col-span-7 space-y-4">
-                    {articles.map((art) => (
-                      <div
-                        key={art.id}
-                        className="bg-[#0E162B] border border-white/10 rounded-xl p-5 flex items-start justify-between gap-4"
-                      >
-                        <div>
-                          <p className="text-xs text-[#22D3EE]">
-                            {art.category} · {art.published ? 'Published' : 'Draft'}
-                          </p>
-                          <h3 className="font-display text-base font-semibold text-white">{art.title}</h3>
-                          <p className="text-sm text-slate-300 mt-1">{art.excerpt}</p>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditingArticleId(art.id);
-                              setArtTitle(art.title);
-                              setArtSlug(art.slug);
-                              setArtCategory(art.category);
-                              setArtExcerpt(art.excerpt);
-                              setArtContent(art.content);
-                              setArtPublished(art.published);
-                            }}
-                            className="px-3 py-1.5 text-xs text-slate-200 border border-white/15 rounded-lg"
-                          >
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            aria-label={`Delete ${art.title}`}
-                            onClick={async () => {
-                              await deleteArticle(art.id);
-                              await loadAdminData();
-                            }}
-                            className="p-1.5 text-slate-400 hover:text-rose-400 border border-white/10 rounded-lg"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
+                    {articles.length === 0 ? (
+                      <div className="bg-[#0E162B] border border-white/10 rounded-xl p-8 text-sm text-slate-400">
+                        No articles published yet. Use the form on the left to publish insights for the website.
                       </div>
-                    ))}
+                    ) : (
+                      articles.map((art) => (
+                        <div
+                          key={art.id}
+                          className="bg-[#0E162B] border border-white/10 rounded-xl p-5 flex items-start justify-between gap-4"
+                        >
+                          <div>
+                            <p className="text-xs text-[#22D3EE]">
+                              {art.category} · {art.published ? 'Published' : 'Draft'}
+                            </p>
+                            <h3 className="font-display text-base font-semibold text-white">{art.title}</h3>
+                            <p className="text-sm text-slate-300 mt-1">{art.excerpt}</p>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingArticleId(art.id);
+                                setArtTitle(art.title);
+                                setArtSlug(art.slug);
+                                setArtCategory(art.category);
+                                setArtExcerpt(art.excerpt);
+                                setArtContent(art.content);
+                                setArtPublished(art.published);
+                              }}
+                              className="px-3 py-1.5 text-xs text-slate-200 border border-white/15 rounded-lg"
+                            >
+                              Edit
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`Delete ${art.title}`}
+                              onClick={async () => {
+                                try {
+                                  await deleteArticle(art.id);
+                                  await loadAdminData();
+                                  setFeedback({ type: 'ok', text: `Deleted article "${art.title}".` });
+                                } catch (err) {
+                                  setFeedback({
+                                    type: 'err',
+                                    text: err instanceof Error ? err.message : 'Failed to delete article.',
+                                  });
+                                }
+                              }}
+                              className="p-1.5 text-slate-400 hover:text-rose-400 border border-white/10 rounded-lg"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                    )}
                   </div>
                 </div>
               )}
@@ -1461,6 +1686,8 @@ export const AdminPage: React.FC = () => {
                       <input
                         type="text"
                         required
+                        minLength={2}
+                        maxLength={120}
                         value={settingsForm.companyName}
                         onChange={(e) => setSettingsForm({ ...settingsForm, companyName: e.target.value })}
                         className="w-full px-3.5 py-2.5 text-sm bg-[#080D1B] border border-white/15 rounded-lg text-white"
@@ -1470,6 +1697,7 @@ export const AdminPage: React.FC = () => {
                       <label className="block text-xs text-slate-400 mb-1">Contact Email</label>
                       <input
                         type="email"
+                        maxLength={160}
                         value={settingsForm.email || ''}
                         onChange={(e) => setSettingsForm({ ...settingsForm, email: e.target.value })}
                         className="w-full px-3.5 py-2.5 text-sm bg-[#080D1B] border border-white/15 rounded-lg text-white"
@@ -1479,6 +1707,7 @@ export const AdminPage: React.FC = () => {
                       <label className="block text-xs text-slate-400 mb-1">Phone Number</label>
                       <input
                         type="text"
+                        maxLength={40}
                         value={settingsForm.phone || ''}
                         onChange={(e) => setSettingsForm({ ...settingsForm, phone: e.target.value })}
                         placeholder="+91 ..."
@@ -1489,6 +1718,7 @@ export const AdminPage: React.FC = () => {
                       <label className="block text-xs text-slate-400 mb-1">WhatsApp Number (with country code)</label>
                       <input
                         type="text"
+                        maxLength={40}
                         value={settingsForm.whatsappNumber || ''}
                         onChange={(e) => setSettingsForm({ ...settingsForm, whatsappNumber: e.target.value })}
                         placeholder="9198XXXXXXXX"
@@ -1500,6 +1730,7 @@ export const AdminPage: React.FC = () => {
                     <label className="block text-xs text-slate-400 mb-1">Office Address</label>
                     <input
                       type="text"
+                      maxLength={240}
                       value={settingsForm.address || ''}
                       onChange={(e) => setSettingsForm({ ...settingsForm, address: e.target.value })}
                       className="w-full px-3.5 py-2.5 text-sm bg-[#080D1B] border border-white/15 rounded-lg text-white"

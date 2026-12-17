@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Layers } from 'lucide-react';
 
 interface MediaFrameProps {
@@ -15,6 +15,10 @@ export const MediaFrame: React.FC<MediaFrameProps> = ({
   fallbackTitle,
 }) => {
   const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    setHasError(false);
+  }, [src]);
 
   if (!src || hasError) {
     return (

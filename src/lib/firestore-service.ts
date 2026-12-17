@@ -327,11 +327,12 @@ export async function savePortfolioProject(
   if (!uid) throw new Error('Authentication required');
   const id = project.id || makeId('prj');
   const path = `portfolio_projects/${id}`;
-  const cleanSlug = project.slug
+  const rawSlug = project.slug
     .toLowerCase()
     .replace(/[^a-z0-9-]+/g, '-')
     .replace(/^-+|-+$/g, '')
-    .slice(0, 160) || 'project';
+    .slice(0, 160);
+  const cleanSlug = rawSlug.length >= 2 ? rawSlug : 'project';
 
   const deliverables = (project.deliverables ?? []).slice(0, 10).map((d) => d.trim().slice(0, 100)).filter(Boolean);
 
@@ -442,11 +443,12 @@ export async function saveArticle(
   if (!uid) throw new Error('Authentication required');
   const id = article.id || makeId('art');
   const path = `articles/${id}`;
-  const cleanSlug = article.slug
+  const rawSlug = article.slug
     .toLowerCase()
     .replace(/[^a-z0-9-]+/g, '-')
     .replace(/^-+|-+$/g, '')
-    .slice(0, 160) || 'article';
+    .slice(0, 160);
+  const cleanSlug = rawSlug.length >= 2 ? rawSlug : 'article';
 
   try {
     if (article.id) {

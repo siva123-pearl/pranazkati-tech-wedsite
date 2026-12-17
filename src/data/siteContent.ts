@@ -7,6 +7,12 @@ export const GENERATED_ASSETS = {
   showcaseHealthcareErp: '/src/assets/images/showcase_healthcare_erp_1797418592099.jpg',
   showcaseCreative3dFilm: '/src/assets/images/showcase_creative_3d_film_1797418592191.jpg',
   aboutWorkspace: '/src/assets/images/about_studio_workspace_1797418594433.jpg',
+  serviceMobileApps: '/src/assets/images/service_mobile_apps_1797482965185.jpg',
+  serviceAiAutomation: '/src/assets/images/service_ai_automation_1797482965358.jpg',
+  serviceErpWarehouse: '/src/assets/images/service_erp_warehouse_1797482964694.jpg',
+  serviceDroneCinema: '/src/assets/images/service_drone_cinema_1797482965923.jpg',
+  serviceSocialBranding: '/src/assets/images/service_social_branding_1797482965881.jpg',
+  serviceSeoSearch: '/src/assets/images/service_seo_search_1797482965407.jpg',
 } as const;
 
 export const VERIFIED_COMPANY_INFO = {
@@ -441,8 +447,8 @@ export const SERVICE_DEFINITIONS: ServiceDefinition[] = [
     introHeading: 'Mobile Experiences Designed Around Real-World Usage',
     introBody:
       'Whether your users are students learning on an educational app, patients booking appointments, or teams managing inventory on the move, mobile software demands zero-lag responsiveness. We build native and cross-platform Android and iOS apps engineered for everyday engagement.',
-    image: GENERATED_ASSETS.divisionTechnology,
-    imageAlt: 'Mobile application engineering and interface architecture',
+    image: GENERATED_ASSETS.serviceMobileApps,
+    imageAlt: 'Android and iOS mobile application interfaces with cloud synchronization',
     portfolioCategory: 'Mobile Applications',
     problemsSolved: [
       { title: 'Clunky Mobile Web Workarounds', detail: 'Replace cramped desktop web views with thumb-friendly native Android and iOS interactions, push alerts, and smooth gestures.' },
@@ -533,8 +539,8 @@ export const SERVICE_DEFINITIONS: ServiceDefinition[] = [
     introHeading: 'Applied Intelligence Integrated Into Real Business Workflows',
     introBody:
       'Artificial intelligence delivers real value when embedded cleanly into daily operations—not bolted on as a gimmick. PranaZakti Technology builds secure, human-supervised AI systems that summarize records, route customer enquiries, automate repetitive administration, and surface actionable operational insights.',
-    image: GENERATED_ASSETS.divisionTechnology,
-    imageAlt: 'AI automation engineering and intelligent workflow systems',
+    image: GENERATED_ASSETS.serviceAiAutomation,
+    imageAlt: 'AI automation orchestration nodes and intelligent workflow systems',
     portfolioCategory: 'AI Projects',
     problemsSolved: [
       { title: 'Manual Data Entry & Document Triage', detail: 'Automate extraction, classification, and routing across invoices, forms, and customer support tickets.' },
@@ -627,8 +633,8 @@ export const SERVICE_DEFINITIONS: ServiceDefinition[] = [
     introHeading: 'Operational Visibility From Inventory Floor to Executive Desk',
     introBody:
       'As retail, manufacturing, and multi-branch businesses grow, off-the-shelf software often introduces clunky workarounds. PranaZakti Technology builds modular ERP platforms that unify stock movements, billing, purchase orders, staff permissions, and automated workflow approvals in one coherent interface.',
-    image: GENERATED_ASSETS.showcaseHealthcareErp,
-    imageAlt: 'Enterprise ERP workflow dashboard on workstation display',
+    image: GENERATED_ASSETS.serviceErpWarehouse,
+    imageAlt: 'Enterprise ERP operations and inventory telemetry workstation',
     portfolioCategory: 'ERP Solutions',
     problemsSolved: [
       { title: 'Blind Inventory & Stockouts', detail: 'Track multi-location stock levels, low-inventory thresholds, supplier dispatches, and batch movements live.' },
@@ -803,8 +809,8 @@ export const SERVICE_DEFINITIONS: ServiceDefinition[] = [
     introHeading: 'Cinema-Grade Storytelling for Brands, Products, and Institutions',
     introBody:
       'Nothing builds emotional credibility like well-directed live-action cinema. Whether documenting a manufacturing facility, filming a healthcare institution, capturing stabilized aerial drone footage, or directing a flagship product commercial, our production team brings disciplined cinematography and 4K finishing to every shoot.',
-    image: GENERATED_ASSETS.divisionCreativeStudio,
-    imageAlt: 'Cinema camera rig and studio lighting setup for 4K film production',
+    image: GENERATED_ASSETS.serviceDroneCinema,
+    imageAlt: '4K cinema camera rig and aerial cinematography drone on virtual production stage',
     portfolioCategory: 'Films and Commercials',
     problemsSolved: [
       { title: 'Understated Brand Presence', detail: 'Showcase the true scale, craftsmanship, and people behind your organization in crisp 4K cinema.' },
@@ -924,8 +930,8 @@ export const SERVICE_DEFINITIONS: ServiceDefinition[] = [
     introHeading: 'Search Engineering That Compounds Over Time',
     introBody:
       'Modern search engines reward genuine utility, technical speed, and topical clarity—not keyword stuffing. Our SEO specialists and web engineers work together to audit crawlability, implement structured data, optimize on-page and local SEO, and craft authoritative service pages.',
-    image: GENERATED_ASSETS.divisionDigitalGrowth,
-    imageAlt: 'SEO strategy and organic search visibility analysis',
+    image: GENERATED_ASSETS.serviceSeoSearch,
+    imageAlt: 'Technical and local SEO ascending search visibility geometry',
     portfolioCategory: 'Digital Marketing',
     problemsSolved: [
       { title: 'Invisible Service Pages', detail: 'Structure clean URL hierarchies, internal linking, and intent-matched copy so buyers find your core services.' },
@@ -964,8 +970,8 @@ export const SERVICE_DEFINITIONS: ServiceDefinition[] = [
     introHeading: 'Precision Intent Capture Across Search, Display, and YouTube',
     introBody:
       'Unoptimized Google Ads accounts burn budget on broad, irrelevant searches. PranaZakti Technology builds tightly segmented search and display campaigns, clean conversion tracking, compelling ad copy, and fast landing pages so your ad spend focuses strictly on commercial intent.',
-    image: GENERATED_ASSETS.divisionDigitalGrowth,
-    imageAlt: 'Google Ads campaign management and search intent modeling',
+    image: GENERATED_ASSETS.serviceSeoSearch,
+    imageAlt: 'Google Ads intent trajectory and campaign analytics visualization',
     portfolioCategory: 'Digital Marketing',
     problemsSolved: [
       { title: 'Wasted Ad Spend on Irrelevant Queries', detail: 'Continuous search-term pruning, negative keyword lists, and exact/phrase match discipline.' },
@@ -1004,8 +1010,8 @@ export const SERVICE_DEFINITIONS: ServiceDefinition[] = [
     introHeading: 'Creative-First Paid Social That Turns Attention Into Pipeline',
     introBody:
       'On Instagram and Facebook, creative resonance determines campaign efficiency. Because PranaZakti Technology houses both an AI Creative Studio and a performance media team, we produce fresh video reels, run structured audience tests, and build retargeting funnels that convert cold audiences into enquiries.',
-    image: GENERATED_ASSETS.divisionDigitalGrowth,
-    imageAlt: 'Meta Ads creative testing and paid social campaign analytics',
+    image: GENERATED_ASSETS.serviceSocialBranding,
+    imageAlt: 'Meta Ads creative studio desk and vertical Reels storyboard production',
     portfolioCategory: 'Digital Marketing',
     problemsSolved: [
       { title: 'Declining Return on Static Ads', detail: 'Continuously supply campaigns with studio-grade video reels, motion graphics, and fresh messaging angles.' },
@@ -1044,8 +1050,8 @@ export const SERVICE_DEFINITIONS: ServiceDefinition[] = [
     introHeading: 'Always-On Content Systems Proven Across Our Own Channels',
     introBody:
       'Behind @pranazaktitechnogang and @salemprime, PranaZakti Technology runs real regional digital publishing every week. We bring that exact production cadence, Reels pacing, and multi-platform distribution discipline to your brand accounts.',
-    image: GENERATED_ASSETS.divisionCreativeStudio,
-    imageAlt: 'Social media management, Reels strategy, and YouTube channel curation',
+    image: GENERATED_ASSETS.serviceSocialBranding,
+    imageAlt: 'Social media management studio with vertical Reels storyboards and brand kit',
     portfolioCategory: 'Digital Marketing',
     problemsSolved: [
       { title: 'Sporadic Posting & Off-Brand Visuals', detail: 'Maintain a structured monthly content calendar with cohesive motion graphics and 4K short-form reels.' },
@@ -1084,8 +1090,8 @@ export const SERVICE_DEFINITIONS: ServiceDefinition[] = [
     introHeading: 'Cohesive Visual Craft From Logotype to Print & Digital Campaigns',
     introBody:
       'Strong companies look unmistakable at every touchpoint. PranaZakti Technology designs corporate brand identities, brochures, flyers, pitch decks, and social advertisement systems built for durability across screen and print.',
-    image: GENERATED_ASSETS.divisionDigitalGrowth,
-    imageAlt: 'Graphic design and corporate branding studio showcase',
+    image: GENERATED_ASSETS.serviceSocialBranding,
+    imageAlt: 'Graphic design studio with geometric brand identity monoliths and color swatches',
     portfolioCategory: 'Digital Marketing',
     problemsSolved: [
       { title: 'Fragmented Brand Collateral', detail: 'Unify your logo proportions, color palette, typography, and print templates into a single clear brand system.' },
@@ -1214,7 +1220,7 @@ export const STUDIO_CAPABILITY_SHOWCASES: CapabilityShowcaseItem[] = [
     details:
       'An original digital media production network created by PranaZakti Technology—combining 4K production, Reels strategy, and multi-platform community publishing across @salemprime and Salem Prime.',
     mediaType: 'video',
-    thumbnailUrl: GENERATED_ASSETS.divisionCreativeStudio,
+    thumbnailUrl: GENERATED_ASSETS.serviceSocialBranding,
     projectUrl: VERIFIED_COMPANY_INFO.instagramUrl,
     deliverables: ['4K Production', 'Reels Strategy', 'Multi-Platform Publishing', 'PranaZakti Original Media'],
   },
@@ -1227,7 +1233,7 @@ export const STUDIO_CAPABILITY_SHOWCASES: CapabilityShowcaseItem[] = [
     details:
       'Engineered to connect responsive business web portals with dedicated Android and iOS mobile experiences—featuring clean editorial UI, cloud APIs, and scalable data models.',
     mediaType: 'image',
-    thumbnailUrl: GENERATED_ASSETS.divisionTechnology,
+    thumbnailUrl: GENERATED_ASSETS.serviceMobileApps,
     deliverables: ['React', 'Node.js', 'Express.js', 'MongoDB', 'Android & iOS'],
   },
   {
@@ -1239,7 +1245,7 @@ export const STUDIO_CAPABILITY_SHOWCASES: CapabilityShowcaseItem[] = [
     details:
       'Produced by PranaZakti Technology’s film crew using 4K cinema rigs, stabilized aerial drones, and broadcast color grading—featured on @pranazaktitechnogang.',
     mediaType: 'video',
-    thumbnailUrl: GENERATED_ASSETS.showcaseCreative3dFilm,
+    thumbnailUrl: GENERATED_ASSETS.serviceDroneCinema,
     projectUrl: VERIFIED_COMPANY_INFO.youtubeUrl,
     deliverables: ['4K Cinema Rig', 'Aerial Drone', 'Color Grading', 'YouTube Production'],
   },
@@ -1263,7 +1269,7 @@ export const STUDIO_CAPABILITY_SHOWCASES: CapabilityShowcaseItem[] = [
     details:
       'Produced inside the PranaZakti AI Creative Studio to showcase rapid commercial visualization, 3D animation, cartoon production, and multi-aspect campaign mastering.',
     mediaType: 'video',
-    thumbnailUrl: GENERATED_ASSETS.divisionCreativeStudio,
+    thumbnailUrl: GENERATED_ASSETS.showcaseCreative3dFilm,
     deliverables: ['Generative AI Video', '3D Animation', 'Cartoon Production', 'Narrative Direction'],
   },
   {

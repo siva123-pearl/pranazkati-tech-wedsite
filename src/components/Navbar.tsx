@@ -82,7 +82,7 @@ export const Navbar: React.FC = () => {
         </Link>
 
         {/* Zone 2: Clean Single-Line Navigation Links */}
-        <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-6 text-sm font-medium">
+        <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-5 xl:gap-6 text-sm font-medium">
           <Link
             to="/"
             className={`whitespace-nowrap shrink-0 py-1 transition-colors hover:text-white ${
@@ -233,6 +233,15 @@ export const Navbar: React.FC = () => {
           >
             Contact
           </Link>
+
+          <Link
+            to="/admin"
+            className={`whitespace-nowrap shrink-0 py-1 transition-colors hover:text-white ${
+              location.pathname === '/admin' ? 'text-[#22D3EE]' : 'text-slate-400'
+            }`}
+          >
+            Admin
+          </Link>
         </nav>
 
         {/* Zone 3: Primary Consultation CTA + Mobile Menu Toggle */}
@@ -337,6 +346,12 @@ export const Navbar: React.FC = () => {
               className="block py-2.5 text-base font-medium text-slate-100 hover:text-white"
             >
               Contact
+            </Link>
+            <Link
+              to="/admin"
+              className="block py-2.5 text-base font-medium text-[#22D3EE] hover:text-white"
+            >
+              Admin Console
             </Link>
           </div>
 
